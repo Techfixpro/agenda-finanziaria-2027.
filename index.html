@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173b32">
+<meta name="description" content="Agenda finanziaria personale 2027">
+<link rel="manifest" href="manifest.json">
+<title>Agenda Finanziaria 2027</title>
+<style>
+:root{--green:#173b32;--green2:#24634f;--bg:#f3f6f4;--card:#fff;--text:#17221d;--muted:#66736c;--red:#b64040;--line:#e1e8e3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--green);color:white;padding:22px 18px 18px;border-radius:0 0 22px 22px}
+header .eyebrow{font-size:12px;opacity:.8;letter-spacing:1px}h1{font-size:25px;margin:4px 0 15px}
+select,input,button{font:inherit}select,input{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:white;color:var(--text)}
+main{max-width:760px;margin:auto;padding:16px}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:-2px}
+.tile,.panel{background:var(--card);border-radius:16px;padding:15px;box-shadow:0 2px 9px #10271a0b}
+.tile small{color:var(--muted);display:block}.amount{font-size:22px;font-weight:750;margin-top:5px}.income{color:#16804d}.expense{color:var(--red)}
+.balance{grid-column:1/-1;background:#e4efe8}
+section{margin-top:16px}.section-title{font-size:18px;font-weight:750;margin:0 0 10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{margin-bottom:10px}.field label{display:block;font-size:13px;color:var(--muted);margin:0 0 5px}
+button{border:0;border-radius:11px;padding:12px 15px;font-weight:700;cursor:pointer}
+.primary{background:var(--green2);color:white;width:100%}.secondary{background:#e8efeb;color:var(--green)}.danger{background:#faeaea;color:var(--red);padding:8px 10px}
+.mov{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.mov:last-child{border-bottom:0}.mov strong{display:block}.mov small{color:var(--muted)}
+.mov-right{text-align:right;white-space:nowrap;font-weight:750}.actions{display:flex;gap:6px;justify-content:flex-end;margin-top:5px}
+.empty{color:var(--muted);text-align:center;padding:22px 8px}
+.tabs{display:flex;gap:8px;overflow:auto;padding:2px 0 8px}.tabs button{white-space:nowrap;background:#e8efeb;color:var(--green)}.tabs button.active{background:var(--green);color:white}
+.note{font-size:12px;color:var(--muted);line-height:1.45}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 12px}
+@media(min-width:600px){main{padding:22px}.summary{grid-template-columns:1fr 1fr 1fr}.balance{grid-column:auto}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">IL TUO PORTAFOGLIO PERSONALE</div>
+ <h1>Agenda Finanziaria 2027</h1>
+ <div class="row">
+  <div><label for="month" style="font-size:12px;opacity:.85">Seleziona il mese</label><select id="month"></select></div>
+  <div><label for="year" style="font-size:12px;opacity:.85">Anno</label><select id="year"><option>2027</option></select></div>
+ </div>
+</header>
+<main>
+ <div class="summary">
+  <div class="tile"><small>Entrate del mese</small><div class="amount income" id="monthIncome">€ 0,00</div></div>
+  <div class="tile"><small>Uscite del mese</small><div class="amount expense" id="monthExpense">€ 0,00</div></div>
+  <div class="tile balance"><small>Saldo del mese</small><div class="amount" id="monthBalance">€ 0,00</div></div>
+ </div>
+ <section class="panel">
+  <h2 class="section-title" id="formTitle">Aggiungi un movimento</h2>
+  <form id="movementForm">
+   <div class="row">
+    <div class="field"><label for="type">Tipo</label><select id="type"><option value="entrata">Entrata</option><option value="uscita">Uscita</option></select></div>
+    <div class="field"><label for="date">Data</label><input id="date" type="date" min="2027-01-01" max="2027-12-31" required></div>
+   </div>
+   <div class="field"><label for="description">Descrizione</label><input id="description" maxlength="80" placeholder="Es. bolletta luce, lavoro..." required></div>
+   <div class="row">
+    <div class="field"><label for="category">Categoria</label><select id="category">
+     <option>Altro</option><option>Lavoro / Incassi</option><option>Stipendio / Pensione</option><option>Casa / Bollette</option><option>Spesa alimentare</option><option>Carburante / Auto</option><option>Salute</option><option>Rate / Debiti</option><option>Trasporti</option><option>Acquisti</option><option>Regali</option>
+    </select></div>
+    <div class="field"><label for="amount">Importo (€)</label><input id="amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" required></div>
+   </div>
+   <button class="primary" type="submit" id="saveBtn">Salva movimento</button>
+   <button class="secondary" type="button" id="cancelEdit" style="display:none;width:100%;margin-top:8px">Annulla modifica</button>
+  </form>
+ </section>
+ <section class="panel">
+  <h2 class="section-title">Movimenti del mese</h2>
+  <div id="movementList"></div>
+ </section>
+ <section class="panel">
+  <h2 class="section-title">Riepilogo annuale 2027</h2>
+  <div class="row">
+   <div><small>Totale entrate</small><div class="amount income" id="yearIncome">€ 0,00</div></div>
+   <div><small>Totale uscite</small><div class="amount expense" id="yearExpense">€ 0,00</div></div>
+  </div>
+  <div style="margin-top:12px"><small>Saldo annuale</small><div class="amount" id="yearBalance">€ 0,00</div></div>
+ </section>
+ <section class="panel">
+  <h2 class="section-title">Backup dei dati</h2>
+  <p class="note">I movimenti vengono salvati sul telefono. Per sicurezza, esporta una copia ogni tanto: potrai importarla se cambi telefono o cancelli i dati del browser.</p>
+  <div class="row">
+   <button class="secondary" id="exportBtn">Esporta backup</button>
+   <button class="secondary" id="importBtn">Importa backup</button>
+  </div>
+  <input type="file" id="backupFile" accept="application/json" style="display:none">
+ </section>
+ <footer>Agenda Finanziaria 2027 · I dati restano sul tuo dispositivo</footer>
+</main>
+<script>
+const months=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(n);
+let entries=[];let editing=null;
+try{entries=JSON.parse(localStorage.getItem('agendaFinanziaria2027')||'[]');if(!Array.isArray(entries))entries=[];}catch(e){entries=[];}
+months.forEach((m,i)=>{let o=document.createElement('option');o.value=i;o.textContent=m;$('month').append(o)});
+const now=new Date();$('month').value=now.getFullYear()===2027?now.getMonth():0;
+$('date').value='2027-01-01';
+function persist(){localStorage.setItem('agendaFinanziaria2027',JSON.stringify(entries));render();}
+function totals(list){return {in:list.filter(x=>x.type==='entrata').reduce((s,x)=>s+x.amount,0),out:list.filter(x=>x.type==='uscita').reduce((s,x)=>s+x.amount,0)}}
+function render(){
+ const m=Number($('month').value), list=entries.filter(x=>Number(x.date.slice(5,7))===m+1).sort((a,b)=>b.date.localeCompare(a.date));
+ const t=totals(list), all=totals(entries);
+ $('monthIncome').textContent=money(t.in);$('monthExpense').textContent=money(t.out);$('monthBalance').textContent=money(t.in-t.out);
+ $('yearIncome').textContent=money(all.in);$('yearExpense').textContent=money(all.out);$('yearBalance').textContent=money(all.in-all.out);
+ $('movementList').innerHTML='';
+ if(!list.length){$('movementList').innerHTML='<div class="empty">Nessun movimento registrato in questo mese.</div>';return;}
+ list.forEach(x=>{
+  const div=document.createElement('div');div.className='mov';
+  const left=document.createElement('div');const title=document.createElement('strong');title.textContent=x.description;const sub=document.createElement('small');sub.textContent=new Date(x.date+'T12:00:00').toLocaleDateString('it-IT')+' · '+x.category;left.append(title,sub);
+  const right=document.createElement('div');right.className='mov-right '+(x.type==='entrata'?'income':'expense');right.textContent=(x.type==='entrata'?'+ ':'− ')+money(x.amount);
+  const actions=document.createElement('div');actions.className='actions';
+  const edit=document.createElement('button');edit.className='secondary';edit.textContent='Modifica';edit.onclick=()=>startEdit(x.id);
+  const del=document.createElement('button');del.className='danger';del.textContent='Elimina';del.onclick=()=>{if(confirm('Vuoi eliminare questo movimento?')){entries=entries.filter(a=>a.id!==x.id);persist();}};
+  actions.append(edit,del);right.append(actions);div.append(left,right);$('movementList').append(div);
+ });
+}
+function resetForm(){editing=null;$('movementForm').reset();$('date').value='2027-01-01';$('formTitle').textContent='Aggiungi un movimento';$('saveBtn').textContent='Salva movimento';$('cancelEdit').style.display='none';}
+function startEdit(id){const x=entries.find(a=>a.id===id);if(!x)return;editing=id;$('type').value=x.type;$('date').value=x.date;$('description').value=x.description;$('category').value=x.category;$('amount').value=x.amount;$('formTitle').textContent='Modifica movimento';$('saveBtn').textContent='Salva modifiche';$('cancelEdit').style.display='block';window.scrollTo({top:0,behavior:'smooth'});}
+$('movementForm').addEventListener('submit',e=>{e.preventDefault();const date=$('date').value;if(!date.startsWith('2027-')){alert('Scegli una data del 2027.');return;}const item={id:editing||String(Date.now())+Math.random(),type:$('type').value,date,description:$('description').value.trim(),category:$('category').value,amount:Math.round(Number($('amount').value)*100)/100};if(!item.description||!Number.isFinite(item.amount)||item.amount<=0)return;if(editing){entries=entries.map(x=>x.id===editing?item:x)}else entries.push(item);persist();resetForm();});
+$('cancelEdit').onclick=resetForm;$('month').onchange=render;
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'Agenda Finanziaria 2027',version:1,entries},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='backup-agenda-finanziaria-2027.json';a.click();URL.revokeObjectURL(a.href);};
+$('importBtn').onclick=()=>$('backupFile').click();
+$('backupFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const arr=Array.isArray(data)?data:data.entries;if(!Array.isArray(arr)||!arr.every(x=>x.date&&x.date.startsWith('2027-')&&['entrata','uscita'].includes(x.type)&&Number.isFinite(Number(x.amount))))throw Error();if(confirm('Importare il backup? I movimenti attuali verranno sostituiti.')){entries=arr;persist();resetForm();alert('Backup importato.');}}catch(err){alert('File di backup non valido.');}e.target.value='';};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
